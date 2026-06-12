@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vet Campo — Dashboard Financeiro Executivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-logo">
+      <i class="fas fa-paw"></i>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">Vet Campo</span>
+      <span class="brand-tagline">Financial Intelligence</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">PRINCIPAL</div>
+    <a href="#" class="nav-item active" data-page="dashboard">
+      <i class="fas fa-chart-pie nav-icon"></i>
+      <span class="nav-label">Dashboard Executivo</span>
+    </a>
+    <a href="#" class="nav-item" data-page="fluxo">
+      <i class="fas fa-money-bill-wave nav-icon"></i>
+      <span class="nav-label">Fluxo de Caixa</span>
+    </a>
+    <a href="#" class="nav-item" data-page="receber">
+      <i class="fas fa-arrow-trend-up nav-icon"></i>
+      <span class="nav-label">Contas a Receber</span>
+    </a>
+    <a href="#" class="nav-item" data-page="pagar">
+      <i class="fas fa-arrow-trend-down nav-icon"></i>
+      <span class="nav-label">Contas a Pagar</span>
+    </a>
+    <a href="#" class="nav-item" data-page="investimentos">
+      <i class="fas fa-industry nav-icon"></i>
+      <span class="nav-label">Investimentos</span>
+    </a>
+    <div class="nav-section-label">ANÁLISE</div>
+    <a href="#" class="nav-item" data-page="demonstrativo">
+      <i class="fas fa-file-invoice nav-icon"></i>
+      <span class="nav-label">Demonstrativo Mensal</span>
+    </a>
+    <a href="#" class="nav-item" data-page="comparativo">
+      <i class="fas fa-calendar-days nav-icon"></i>
+      <span class="nav-label">Comparativo Anual</span>
+    </a>
+    <a href="#" class="nav-item" data-page="inteligencia">
+      <i class="fas fa-brain nav-icon"></i>
+      <span class="nav-label">Inteligência Financeira</span>
+    </a>
+    <div class="nav-section-label">SISTEMA</div>
+    <a href="#" class="nav-item" data-page="configuracoes">
+      <i class="fas fa-gear nav-icon"></i>
+      <span class="nav-label">Configurações</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-toggle" id="sidebarToggle">
+      <i class="fas fa-chevron-left" id="toggleIcon"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<div class="main-wrapper" id="mainWrapper">
+
+  <!-- HEADER -->
+  <header class="top-header">
+    <div class="header-left">
+      <div class="header-titles">
+        <h1 class="header-main">DASHBOARD FINANCEIRO EXECUTIVO</h1>
+        <p class="header-sub">Fluxo de Caixa &nbsp;|&nbsp; Contas a Pagar &nbsp;|&nbsp; Contas a Receber</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="last-updated" id="lastUpdated"><i class="fas fa-clock"></i> Carregando…</span>
+      <button class="header-btn" id="themeToggle" title="Alternar Tema">
+        <i class="fas fa-moon" id="themeIcon"></i>
+      </button>
+      <button class="header-btn" id="exportPDF" title="Exportar PDF">
+        <i class="fas fa-file-pdf"></i>
+      </button>
+      <button class="header-btn" id="exportExcel" title="Exportar Excel">
+        <i class="fas fa-file-excel"></i>
+      </button>
+      <button class="header-btn" id="printBtn" title="Imprimir">
+        <i class="fas fa-print"></i>
+      </button>
+      <label class="upload-btn header-btn" title="Carregar Planilha">
+        <i class="fas fa-upload"></i>
+        <input type="file" id="fileInput" accept=".xlsx,.xls" hidden>
+      </label>
+    </div>
+  </header>
+
+  <!-- YEAR FILTERS -->
+  <div class="year-filter-bar" id="yearFilterBar">
+    <span class="filter-label"><i class="fas fa-filter"></i> Período:</span>
+    <div class="year-tabs" id="yearTabs"></div>
+  </div>
+
+  <!-- PAGE VIEWS -->
+  <div class="page-content" id="pageContent">
+
+    <!-- LOADING STATE -->
+    <div id="loadingState" class="loading-state">
+      <div class="loading-spinner"></div>
+      <p>Carregue a planilha <strong>Rotinas_Financeiras_Fluxo_Caixa.xlsx</strong> para iniciar</p>
+      <label class="upload-area">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <span>Clique para selecionar ou arraste o arquivo aqui</span>
+        <input type="file" id="fileInputMain" accept=".xlsx,.xls">
+      </label>
+    </div>
+
+    <!-- DASHBOARD EXECUTIVO -->
+    <div id="page-dashboard" class="page hidden">
+      <div class="page-header">
+        <h2 class="page-title"><i class="fas fa-chart-pie"></i> Dashboard Executivo</h2>
+        <span class="page-period" id="dashPeriod"></span>
+      </div>
+
+      <!-- KPI CARDS -->
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <!-- CHARTS ROW 1 -->
+      <div class="charts-row">
+        <div class="chart-card chart-wide">
+          <div class="chart-card-header">
+            <span class="chart-title"><i class="fas fa-chart-bar"></i> Entradas vs Saídas por Mês</span>
+          </div>
+          <div class="chart-body">
+            <canvas id="chartEntradasSaidas"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <span class="chart-title"><i class="fas fa-chart-line"></i> Saldo Final de Caixa</span>
+          </div>
+          <div class="chart-body">
+            <canvas id="chartSaldoFinal"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW 2 -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <span class="chart-title"><i class="fas fa-chart-area"></i> Fluxo Acumulado</span>
+          </div>
+          <div class="chart-body">
+            <canvas id="chartAcumulado"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <span class="chart-title"><i class="fas fa-chart-pie"></i> Composição das Receitas</span>
+          </div>
+          <div class="chart-body">
+            <canvas id="chartReceitasPizza"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <span class="chart-title"><i class="fas fa-chart-pie"></i> Composição das Despesas</span>
+          </div>
+          <div class="chart-body">
+            <canvas id="chartDespesasPizza"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLUXO DE CAIXA -->
+    <div id="page-fluxo" class="page hidden">
+      <div class="page-header">
+        <h2 class="page-title"><i class="fas fa-money-bill-wave"></i> Fluxo de Caixa</h2>
+        <span class="page-period" id="fluxoPeriod"></span>
+      </div>
+      <div class="kpi-grid" id="kpiFluxo"></div>
+      <div class="charts-row">
+        <div class="chart-card chart-wide">
+          <div class="chart-card-header"><span class="chart-title"><i class="fas fa-chart-bar"></i> Entradas vs Saídas vs Investimentos</span></div>
+          <div class="chart-body"><canvas id="chartFluxoBarras"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header"><span class="chart-title"><i class="fas fa-chart-line"></i> Fluxo Líquido Mensal</span></div>
+          <div class="chart-body"><canvas id="chartFluxoLiquido"></canvas></div>
+        </div>
+      </div>
+      <div class="charts-row">
+        <div class="chart-card chart-full">
+          <div class="chart-card-header"><span class="chart-title"><i class="fas fa-chart-area"></i> Evolução Acumulada do Caixa</span></div>
+          <div class="chart-body"><canvas id="chartFluxoArea"></canvas></div>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-header"><span class="chart-title"><i class="fas fa-table"></i> Demonstrativo de Fluxo de Caixa</span></div>
+        <div class="table-wrapper" id="fluxoTable"></div>
+      </div>
+    </div>
+
+    <!-- CONTAS A RECEBER -->
+    <div id="page-receber" class="page hidden">
+      <div class="page-header">
+        <h2 class="page-title"><i class="fas fa-arrow-trend-up"></i> Contas a Receber</h2>
+        <span class="page-period" id="receberPeriod"></span>
+      </div>
+      <div class="kpi-grid" id="kpiReceber"></div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-card-header"><span class="chart-title"><i class="fas fa-chart-pie"></i> Participação por Fonte</span></div>
+          <div class="chart-body"><canvas id="chartReceberDonut"></canvas></div>
+        </div>
+        <div class="chart-card chart-wide">
+          <div class="chart-card-header"><span class="chart-title"><i class="fas fa-chart-bar"></i> Evolução Mensal de Receitas</span></div>
+          <div class="chart-body"><canvas id="chartReceberEvolucao"></canvas></div>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-header"><span class="chart-title"><i class="fas fa-table"></i> Detalhe de Receitas por Mês</span></div>
+        <div class="table-wrapper" id="receberTable"></div>
+      </div>
+    </div>
+
+    <!-- CONTAS A PAGAR -->
+    <div id="page-pagar" class="page hidden">
+      <div class="page-header">
+        <h2 class="page-title"><i class="fas fa-arrow-trend-down"></i> Contas a Pagar</h2>
+        <span class="page-period" id="pagarPeriod"></span>
+      </div>
+      <div class="kpi-grid" id="kpiPagar"></div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-card-header"><span class="chart-title"><i class="fas fa-chart-pie"></i> Composição das Despesas</span></div>
+          <div class="chart-body"><canvas id="chartPagarPizza"></canvas></div>
+        </div>
+        <div class="chart-card chart-wide">
+          <div class="chart-card-header"><span class="chart-title"><i class="fas fa-chart-bar"></i> Despesas Mensais por Categoria</span></div>
+          <div class="chart-body"><canvas id="chartPagarBarras"></canvas></div>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-header"><span class="chart-title"><i class="fas fa-table"></i> Ranking de Despesas</span></div>
+        <div class="table-wrapper" id="pagarTable"></div>
+      </div>
+    </div>
+
+    <!-- INVESTIMENTOS -->
+    <div id="page-investimentos" class="page hidden">
+      <div class="page-header">
+        <h2 class="page-title"><i class="fas fa-industry"></i> Investimentos (CAPEX)</h2>
+        <span class="page-period" id="investPeriod"></span>
+      </div>
+      <div class="kpi-grid" id="kpiInvest"></div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-card-header"><span class="chart-title"><i class="fas fa-chart-pie"></i> Composição CAPEX</span></div>
+          <div class="chart-body"><canvas id="chartInvestDonut"></canvas></div>
+        </div>
+        <div class="chart-card chart-wide">
+          <div class="chart-card-header"><span class="chart-title"><i class="fas fa-chart-bar"></i> Investimentos por Mês</span></div>
+          <div class="chart-body"><canvas id="chartInvestBarras"></canvas></div>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-header"><span class="chart-title"><i class="fas fa-table"></i> Detalhamento CAPEX</span></div>
+        <div class="table-wrapper" id="investTable"></div>
+      </div>
+    </div>
+
+    <!-- DEMONSTRATIVO MENSAL -->
+    <div id="page-demonstrativo" class="page hidden">
+      <div class="page-header">
+        <h2 class="page-title"><i class="fas fa-file-invoice"></i> Demonstrativo Mensal</h2>
+        <div class="page-actions">
+          <button class="btn-action" id="addRowBtn"><i class="fas fa-plus"></i> Nova Linha</button>
+          <button class="btn-action btn-secondary" id="saveLocalBtn"><i class="fas fa-save"></i> Salvar</button>
+          <button class="btn-action btn-danger" id="resetLocalBtn"><i class="fas fa-undo"></i> Restaurar</button>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-wrapper" id="demoTable"></div>
+      </div>
+    </div>
+
+    <!-- COMPARATIVO ANUAL -->
+    <div id="page-comparativo" class="page hidden">
+      <div class="page-header">
+        <h2 class="page-title"><i class="fas fa-calendar-days"></i> Comparativo Anual</h2>
+      </div>
+      <div class="kpi-grid" id="kpiComparativo"></div>
+      <div class="charts-row">
+        <div class="chart-card chart-full">
+          <div class="chart-card-header"><span class="chart-title"><i class="fas fa-chart-bar"></i> Receitas × Despesas × Investimentos por Período</span></div>
+          <div class="chart-body"><canvas id="chartComparativo"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTELIGÊNCIA FINANCEIRA -->
+    <div id="page-inteligencia" class="page hidden">
+      <div class="page-header">
+        <h2 class="page-title"><i class="fas fa-brain"></i> Inteligência Financeira</h2>
+      </div>
+      <div id="insightsContainer" class="insights-grid"></div>
+      <div class="resumo-executivo" id="resumoExecutivo"></div>
+    </div>
+
+    <!-- CONFIGURAÇÕES -->
+    <div id="page-configuracoes" class="page hidden">
+      <div class="page-header">
+        <h2 class="page-title"><i class="fas fa-gear"></i> Configurações</h2>
+      </div>
+      <div class="config-grid">
+        <div class="config-card">
+          <h3><i class="fas fa-file-excel"></i> Fonte de Dados</h3>
+          <p>Arquivo atual: <strong id="configFileName">—</strong></p>
+          <label class="upload-btn-large">
+            <i class="fas fa-cloud-upload-alt"></i> Carregar Nova Planilha
+            <input type="file" id="fileInputConfig" accept=".xlsx,.xls" hidden>
+          </label>
+        </div>
+        <div class="config-card">
+          <h3><i class="fas fa-palette"></i> Aparência</h3>
+          <div class="config-row">
+            <label>Tema</label>
+            <div class="toggle-group">
+              <button class="toggle-opt active" id="themeDark">Escuro</button>
+              <button class="toggle-opt" id="themeLight">Claro</button>
+            </div>
+          </div>
+        </div>
+        <div class="config-card">
+          <h3><i class="fas fa-info-circle"></i> Sobre o Sistema</h3>
+          <p>Dashboard Financeiro Executivo — Vet Campo</p>
+          <p>Versão 1.0.0</p>
+          <p>Desenvolvido para análise de fluxo de caixa, receitas, despesas e CAPEX.</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end page-content -->
+</div><!-- end main-wrapper -->
+
+<script src="script.js"></script>
+</body>
+</html>
